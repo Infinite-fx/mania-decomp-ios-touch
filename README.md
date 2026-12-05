@@ -33,7 +33,7 @@ There are two patch sets. Each one has a patch for the game repo and one for the
 
 | # | Folder | What it does | Needs |
 | --- | --- | --- | --- |
-| 1 | [`patches/1-ios-widescreen`](patches/1-ios-widescreen) | iOS platform build, fullscreen widescreen output that follows the screen's aspect ratio, saves in *Documents*, `Data.rsdk` lookup, **Heavy Shinobi arena fix** | — |
+| 1 | [`patches/1-ios-widescreen`](patches/1-ios-widescreen) | iOS platform build, fullscreen widescreen output that follows the screen's aspect ratio, saves in *Documents*, `Data.rsdk` lookup, **Heavy Shinobi arena fix**, **Encore "?" monitor freeze fix** | — |
 | 2 | [`patches/2-touch-controls`](patches/2-touch-controls) | Context-aware on-screen touch controls | patch 1 |
 
 Each folder has its own README with details. `./apply.sh <decomp>` applies both, `./apply.sh <decomp> --no-touch` applies only patch 1 (e.g. if you play with a gamepad).
@@ -51,7 +51,7 @@ Classic layout, nothing on screen that you can't use right now:
 | Above-right of jump | **Context button** (Y): gold star = **Super** (shown while airborne with 50 rings + 7 emeralds), cyan arrows = **Encore character swap** (dimmed while a swap isn't possible) |
 | Top right | **Pause**, replaced by **Skip** while a cutscene can be skipped |
 
-- Special stages (UFO, Blue Spheres) get D-pad + jump, Mean Bean gets D-pad + two rotate buttons, the pinball stage uses the left/right halves of the screen as flippers.
+- Special stages (UFO, Blue Spheres) get D-pad + jump, Mean Bean gets D-pad + two rotate buttons, the pinball stage uses the left/right halves of the screen as flippers and the D-pad for the prize crane.
 - Menus keep the game's own native touch support (taps that don't hit a control are passed to the game).
 - Connect a gamepad (MFi / Xbox / PlayStation) and the overlay fades out; touch the screen and it comes back.
 - Dark, minimal style; controls dim slightly when you're not touching the screen.
@@ -67,6 +67,7 @@ Classic layout, nothing on screen that you can't use right now:
 ### Fixes
 
 - **Heavy Shinobi (Press Garden Zone)**: its arena was sized from the screen width, so on screens wider than 424 px the boss could leave the arena. The arena now keeps its original size.
+- **Encore "?" monitor freeze**: on a save where a team member isn't marked as owned, the random-character monitor froze the game (the official release does the same with such a save). It now repairs that state before shuffling.
 - The iOS accelerometer is no longer exposed as a "gamepad" (it used to steal player 1, leaving touch input on the sidekick).
 
 ## Building
@@ -130,7 +131,7 @@ In short: **non-commercial use only**, credit the original authors, **no game as
 
 Неофициальный набор патчей к [декомпиляции Sonic Mania](https://github.com/RSDKModding/Sonic-Mania-Decompilation). Патчей два:
 
-1. **`1-ios-widescreen`**: сборка под iOS, широкий экран под пропорции телефона и фикс арены Heavy Shinobi.
+1. **`1-ios-widescreen`**: сборка под iOS, широкий экран под пропорции телефона, фикс арены Heavy Shinobi и фикс зависания на мониторе «?» в Encore.
 2. **`2-touch-controls`**: сенсорное управление (крестовина, прыжок, контекстная кнопка суперформы и смены персонажа, пауза или пропуск сцены). Ставится поверх первого.
 
 - Декомпиляция — работа её авторов (Rubberduckycooly, chuliRMG, Evening Star и другие), ссылки выше.

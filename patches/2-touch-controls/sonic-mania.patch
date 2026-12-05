@@ -1,5 +1,5 @@
 diff --git a/SonicMania/Game.h b/SonicMania/Game.h
-index c1c94c9..389234f 100644
+index c1c94c90..389234fa 100644
 --- a/SonicMania/Game.h
 +++ b/SonicMania/Game.h
 @@ -88,6 +88,10 @@
@@ -15,10 +15,10 @@ index c1c94c9..389234f 100644
  
 diff --git a/SonicMania/MobileTouchHints.h b/SonicMania/MobileTouchHints.h
 new file mode 100644
-index 0000000..f430291
+index 00000000..a88d3cfb
 --- /dev/null
 +++ b/SonicMania/MobileTouchHints.h
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +#ifndef MOBILE_TOUCH_HINTS_H
 +#define MOBILE_TOUCH_HINTS_H
 +
@@ -37,6 +37,7 @@ index 0000000..f430291
 +    MTOUCH_MODE_SPECIAL,  // UFO / blue sphere stages: d-pad + jump
 +    MTOUCH_MODE_PUYO,     // mean bean: d-pad + two rotate buttons
 +    MTOUCH_MODE_PINBALL,  // pinball bonus stage: two flipper buttons
++    MTOUCH_MODE_CRANE,    // pinball prize crane: d-pad only (left/right to move, down to drop)
 +};
 +
 +typedef struct {
@@ -60,7 +61,7 @@ index 0000000..f430291
 +
 +#endif // MOBILE_TOUCH_HINTS_H
 diff --git a/SonicMania/Objects/BSS/BSS_Player.c b/SonicMania/Objects/BSS/BSS_Player.c
-index f06ad10..2d467bd 100644
+index f06ad10a..2d467bd7 100644
 --- a/SonicMania/Objects/BSS/BSS_Player.c
 +++ b/SonicMania/Objects/BSS/BSS_Player.c
 @@ -170,6 +170,13 @@ void BSS_Player_Input_P1(void)
@@ -78,7 +79,7 @@ index f06ad10..2d467bd 100644
          self->down  = controller->keyDown.down;
          self->left  = controller->keyLeft.down;
 diff --git a/SonicMania/Objects/Cutscene/CutsceneSeq.c b/SonicMania/Objects/Cutscene/CutsceneSeq.c
-index d003760..7780a72 100644
+index d0037604..7780a728 100644
 --- a/SonicMania/Objects/Cutscene/CutsceneSeq.c
 +++ b/SonicMania/Objects/Cutscene/CutsceneSeq.c
 @@ -134,6 +134,11 @@ void CutsceneSeq_CheckSkip(uint8 skipType, EntityCutsceneSeq *seq, void (*skipCa
@@ -94,7 +95,7 @@ index d003760..7780a72 100644
          bool32 loadNewScene = false;
  
 diff --git a/SonicMania/Objects/Global/PauseMenu.c b/SonicMania/Objects/Global/PauseMenu.c
-index 3310ba7..a5ecb37 100644
+index 3310ba7d..a5ecb371 100644
 --- a/SonicMania/Objects/Global/PauseMenu.c
 +++ b/SonicMania/Objects/Global/PauseMenu.c
 @@ -13,6 +13,10 @@ void PauseMenu_Update(void)
@@ -109,7 +110,7 @@ index 3310ba7..a5ecb37 100644
  
      self->position.x = (ScreenInfo->position.x + ScreenInfo->center.x) << 16;
 diff --git a/SonicMania/Objects/Global/Player.c b/SonicMania/Objects/Global/Player.c
-index d158186..eecf9a1 100644
+index d1581860..eecf9a15 100644
 --- a/SonicMania/Objects/Global/Player.c
 +++ b/SonicMania/Objects/Global/Player.c
 @@ -6387,6 +6387,40 @@ void Player_SfxUpdate_RaySwoop(int32 sfxID)
@@ -164,8 +165,36 @@ index d158186..eecf9a1 100644
              self->up    = controller->keyUp.down;
              self->down  = controller->keyDown.down;
              self->left  = controller->keyLeft.down;
+diff --git a/SonicMania/Objects/Pinball/PBL_Crane.c b/SonicMania/Objects/Pinball/PBL_Crane.c
+index 0770684d..c3a45ddc 100644
+--- a/SonicMania/Objects/Pinball/PBL_Crane.c
++++ b/SonicMania/Objects/Pinball/PBL_Crane.c
+@@ -366,6 +366,11 @@ void PBL_Crane_StateCrane_Move(void)
+ {
+     RSDK_THIS(PBL_Crane);
+ 
++#if MANIA_MOBILE_TOUCH
++    mobileTouchHints.mode = MTOUCH_MODE_CRANE;
++    MOBILETOUCH_MARK(playFrame);
++#endif
++
+     self->velocity.x = (-((ControllerInfo[CONT_P1].keyLeft.down || AnalogStickInfoL[CONT_P1].keyLeft.down) != 0) & 0xFFFF0000) + 0x8000;
+ 
+     if (++self->timer == 30) {
+@@ -379,6 +384,11 @@ void PBL_Crane_StateCrane_Controlled(void)
+ {
+     RSDK_THIS(PBL_Crane);
+ 
++#if MANIA_MOBILE_TOUCH
++    mobileTouchHints.mode = MTOUCH_MODE_CRANE;
++    MOBILETOUCH_MARK(playFrame);
++#endif
++
+     EntityPBL_Crane *parent = self->parent;
+ 
+     if (AnalogStickInfoL[CONT_P1].keyLeft.press || ControllerInfo[CONT_P1].keyLeft.press) {
 diff --git a/SonicMania/Objects/Pinball/PBL_Player.c b/SonicMania/Objects/Pinball/PBL_Player.c
-index 254f71c..d23b1e7 100644
+index 254f71ce..d23b1e7a 100644
 --- a/SonicMania/Objects/Pinball/PBL_Player.c
 +++ b/SonicMania/Objects/Pinball/PBL_Player.c
 @@ -170,6 +170,13 @@ void PBL_Player_Input_P1(void)
@@ -183,7 +212,7 @@ index 254f71c..d23b1e7 100644
          self->down  = controller->keyDown.down;
          self->left  = controller->keyLeft.down;
 diff --git a/SonicMania/Objects/Puyo/PuyoBean.c b/SonicMania/Objects/Puyo/PuyoBean.c
-index e2a7d07..cdcdcec 100644
+index e2a7d07a..cdcdcec6 100644
 --- a/SonicMania/Objects/Puyo/PuyoBean.c
 +++ b/SonicMania/Objects/Puyo/PuyoBean.c
 @@ -106,6 +106,13 @@ void PuyoBean_Input_Player(void)
@@ -201,7 +230,7 @@ index e2a7d07..cdcdcec 100644
          self->left  = controller->keyLeft.down;
          self->right = controller->keyRight.down;
 diff --git a/SonicMania/Objects/UFO/UFO_Player.c b/SonicMania/Objects/UFO/UFO_Player.c
-index 4a588df..fef08fd 100644
+index 4a588df1..fef08fd1 100644
 --- a/SonicMania/Objects/UFO/UFO_Player.c
 +++ b/SonicMania/Objects/UFO/UFO_Player.c
 @@ -201,6 +201,13 @@ void UFO_Player_Input_P1(void)

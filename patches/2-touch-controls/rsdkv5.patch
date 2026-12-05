@@ -80,10 +80,10 @@ index a49620d..c4ed19c 100644
  // clears the input states, used by ProcessInput()
 diff --git a/RSDKv5/RSDK/Input/Touch/TouchInputDevice.cpp b/RSDKv5/RSDK/Input/Touch/TouchInputDevice.cpp
 new file mode 100644
-index 0000000..f36655f
+index 0000000..307f200
 --- /dev/null
 +++ b/RSDKv5/RSDK/Input/Touch/TouchInputDevice.cpp
-@@ -0,0 +1,916 @@
+@@ -0,0 +1,918 @@
 +// On-screen touch controls (iOS build).
 +//
 +// Layout (landscape):
@@ -289,6 +289,8 @@ index 0000000..f36655f
 +            return TCTRL_JUMP;
 +
 +        case MTOUCH_MODE_PINBALL: return leftHalf ? TCTRL_FLIPL : TCTRL_FLIPR;
++
++        case MTOUCH_MODE_CRANE: return leftHalf ? TCTRL_DPAD : TCTRL_NONE;
 +
 +        default: break;
 +    }
@@ -636,7 +638,7 @@ index 0000000..f36655f
 +
 +    bool stickMode = tMode == MTOUCH_MODE_PLATFORM || tMode == MTOUCH_MODE_SPECIAL || tMode == MTOUCH_MODE_PUYO;
 +
-+    tCtrl[TCTRL_DPAD].visible  = stickMode;
++    tCtrl[TCTRL_DPAD].visible  = stickMode || tMode == MTOUCH_MODE_CRANE;
 +    tCtrl[TCTRL_JUMP].visible  = stickMode;
 +    tCtrl[TCTRL_FLIPL].visible = tMode == MTOUCH_MODE_PINBALL;
 +    tCtrl[TCTRL_FLIPR].visible = tMode == MTOUCH_MODE_PINBALL;
